@@ -1,0 +1,48 @@
+{
+    "name": "v2-document",
+    "description": "recorded chain for perplexity#embeddings, scenario 'v2-document' (live 2026-11-25)",
+    "calls": [
+        {
+            "req": {
+                "method": "POST",
+                "url": "https://api.perplexity.ai/v1/embeddings",
+                "body": {
+                    "input": [
+                        "Paris is the capital of France.",
+                        "Photosynthesis converts light into chemical energy."
+                    ],
+                    "model": "pplx-embed-v2-context-0.6b",
+                    "input_type": "document"
+                }
+            },
+            "res": {
+                "status": 200,
+                "body": {
+                    "data": [
+                        {
+                            "embedding": "68gxpwUpHCkUJTHmM8CtCevz/vgLNDbkBhUa1VHtBznC4fcn/iDXWw5ANtEAMef9INII6wa00xP83cn+0CsHQ/0XGSUh6ibQ6v6sBjPiPPr7zybq6tsfygv1P/rjV/PgCiMAD9bA/d8NHiTcGRgsDd3a3g0e2xT2LwMvHwyxIEoB+vUJIjUSDszo7+xLTQH7NP47KhjsPA7G6dk3KTn/EfIyx+ooRPDiGdr87jn3CEwSNNYgPKzK5cXYEjD5uugd+iHo4QHK1AoPBP7e/hzZFLQSGj9TMvcA7OPRBdocAeTN+BsyAvfw5fXu4S4ZKEvOzTYG2MURsw/uPtgg38wV7QU63N0/oe4CSvgD8f3bA+onIvT98/b4NPIM4ucJ497nyv3r+tsKEAEe8TIn+NxZDAfnyUbeSAI3MAgetqbuCN3xB/r6EO0+GfLC2vEuJP7dM932WdEaI/3H2dX+zi7eKSEltg0jDgcVQAJBL70PM8zbF+DhqeVV",
+                            "index": 0,
+                            "object": "embedding"
+                        },
+                        {
+                            "embedding": "7g/76OheDSYY4gMHIMq6Hgru6Dc0+BrF4tYntTgIN8S79SUG8vf5KuAKJuoXKy3+LOol9BQP/REWqL+i3PfnJdcNAPwg1x2s+UnKGR3eWNftG1j5/8LqyETpQP7tKyHYBS3TBRGm980A4hUP7DwjBAFAE9lP5ggiA0wm3Abt20MtByMaMf/23rnbD/5MEgTlCx1DDAQNAP+/8sj8KhvW0uYN6PcnMbIgHOgLO0QH7F0+/OQUMrjA5Nz5Is3vv9scEecc2d7D7tPw6A/UEv5KC+wr5fM8IO7U5zDABfblAPTcFw8mCtfR/ezw2A8VFD/tIQXqDs0kyOoiDfUlHv0B79zyCN36/iRJ/d4xFh4mFrQHFtjS8hlJKgk2EiEB3tz7+NziAA4l6CocEiEcE/FU/C/ovzfgIP3nOvj107TLICzdCdAcEuYy6s/t8PpPKwDdB/TvD7c10BsI9QgNBPTjLUpa5/Mq78rlE/8OJRXS9yXHAQf8yvsr",
+                            "index": 1,
+                            "object": "embedding"
+                        }
+                    ],
+                    "model": "pplx-embed-v2-context-0.6b",
+                    "object": "list",
+                    "usage": {
+                        "cost": {
+                            "currency": "USD",
+                            "input_cost": 3.8e-07,
+                            "total_cost": 3.8e-07
+                        },
+                        "prompt_tokens": 19,
+                        "total_tokens": 19
+                    }
+                }
+            }
+        }
+    ]
+}
