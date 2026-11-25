@@ -2,8 +2,9 @@ import { defineEndpoint, Unit, UsageModelKind } from "@shared/core";
 import { zPerplexityEmbeddingsBody } from "./schema/inputs.ts";
 
 /**
- * POST /v1/embeddings: text embeddings from `pplx-embed-v1-0.6b` or
- * `pplx-embed-v1-4b`, returned as base64 int8 or binary vectors.
+ * POST /v1/embeddings: text embeddings from `pplx-embed-v2-context-0.6b`,
+ * `pplx-embed-v2-context-9b`, `pplx-embed-v1-0.6b` or `pplx-embed-v1-4b`,
+ * returned as base64 int8 or binary vectors.
  *
  * Billing (design D1): every 200 carries `usage.cost.total_cost` in USD,
  * which `consolidate` claims, as on `perplexity#agent/fast`. The card
@@ -14,19 +15,23 @@ import { zPerplexityEmbeddingsBody } from "./schema/inputs.ts";
 export default defineEndpoint({
     meta: {
         displayName: "Perplexity Embeddings",
-        summary: "Text to embedding vectors, two model sizes.",
+        summary: "Text to embedding vectors, v2 and v1 models.",
         description: "Convert up to 512 texts into vectors for search and " +
-            "retrieval with `pplx-embed-v1-0.6b` (1024 dimensions) or " +
-            "`pplx-embed-v1-4b` (2560). Set `dimensions` to truncate " +
+            "retrieval with `pplx-embed-v2-context-0.6b` (1024 dimensions), " +
+            "`pplx-embed-v2-context-9b` (2048), `pplx-embed-v1-0.6b` (1024) " +
+            "or `pplx-embed-v1-4b` (2560). The v2 models require " +
+            "`input_type`: `query` for search queries, `document` for " +
+            "content to index. Set `dimensions` to truncate " +
             "(128 up to the model's maximum) and `encoding_format` to " +
             "choose base64 int8 (default) or base64 binary vectors.",
         docsUrl: "https://docs.perplexity.ai/api-reference/embeddings-post",
         categories: ["embeddings"],
         notes: [
             "Billed at the exact USD the response reports in " +
-            "`usage.cost.total_cost`: $0.004 per million input tokens " +
-            "for pplx-embed-v1-0.6b and $0.03 per million for " +
-            "pplx-embed-v1-4b.",
+            "`usage.cost.total_cost`, per million input tokens: $0.02 " +
+            "for pplx-embed-v2-context-0.6b, $0.12 for " +
+            "pplx-embed-v2-context-9b, $0.004 for pplx-embed-v1-0.6b and " +
+            "$0.03 for pplx-embed-v1-4b.",
             "Vectors are base64 strings, not float arrays: decode int8 " +
             "with signed bytes and binary with one bit per dimension.",
         ],
@@ -41,6 +46,20 @@ export default defineEndpoint({
         model: {
             kind: UsageModelKind.COMPOSITE,
             components: {
+                embed_v2_context_0_6b: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.TOKEN,
+                    label: "tokens (v2 0.6b)",
+                    description: "$0.02 per million input tokens",
+                    consumes: { credit: "default", amount: 0.00000002 },
+                },
+                embed_v2_context_9b: {
+                    kind: UsageModelKind.PER_UNIT,
+                    unit: Unit.TOKEN,
+                    label: "tokens (v2 9b)",
+                    description: "$0.12 per million input tokens",
+                    consumes: { credit: "default", amount: 0.00000012 },
+                },
                 embed_v1_0_6b: {
                     kind: UsageModelKind.PER_UNIT,
                     unit: Unit.TOKEN,
@@ -75,9 +94,8 @@ export default defineEndpoint({
                         : 4;
                 }
             }
-            const key = data.input.body.model === "pplx-embed-v1-4b"
-                ? "embed_v1_4b"
-                : "embed_v1_0_6b";
+            const key = data.input.body.model.slice("pplx-".length)
+                .replaceAll("-", "_").replaceAll(".", "_");
             return { counts: { [key]: bytes } };
         },
         evidence: ({ data, utils }) => {
@@ -85,9 +103,8 @@ export default defineEndpoint({
                 data.output,
                 "$.usage.prompt_tokens",
             ) ?? 0;
-            const key = data.input.body.model === "pplx-embed-v1-4b"
-                ? "embed_v1_4b"
-                : "embed_v1_0_6b";
+            const key = data.input.body.model.slice("pplx-".length)
+                .replaceAll("-", "_").replaceAll(".", "_");
             return { counts: { [key]: tokens } };
         },
         /** THE vendor's meter: `usage.cost.total_cost` is the USD charged

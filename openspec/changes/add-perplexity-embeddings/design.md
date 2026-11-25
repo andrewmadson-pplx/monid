@@ -16,11 +16,12 @@
 ## D2: strict body, documented models only
 
 - Decision: the body is a `z.strictObject` and `model` is an enum of the
-  two documented models. An undocumented model would bill at a rate the
+  four documented models. An undocumented model would bill at a rate the
   card does not hold, so it is rejected before spend. `encoding_format`
   omits `float`, which the API rejects. The per-model `dimensions`
-  ceiling (1024 for 0.6b, 2560 for 4b) is cross-field and refinements do
-  not survive `z.toJSONSchema`, so it lives in the field description and
+  ceiling (1024 for the 0.6b models, 2048 for v2 9b, 2560 for v1 4b) and
+  the v2 `input_type` requirement are cross-field and refinements do
+  not survive `z.toJSONSchema`, so they live in the field descriptions and
   the API answers a violation as a 400 (the minimax posture).
 
 ## D3: the hold

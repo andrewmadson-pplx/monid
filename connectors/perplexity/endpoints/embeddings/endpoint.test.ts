@@ -75,6 +75,28 @@ Deno.test(`${ID} binary (recorded): 4b tokens land under the 4b line`, async () 
     assertEquals(atob(output.data[0].embedding).length, 256 / 8);
 });
 
+Deno.test(`${ID} v2 document (recorded): v2 0.6b tokens land under the v2 line`, async () => {
+    const unit = await testSealedUnit(ID);
+    const fixture = await loadFixture(`${fixturesDir}v2-document.json`);
+    const result = await runEndpoint({
+        unit,
+        input: {
+            body: {
+                input: [
+                    "Paris is the capital of France.",
+                    "Photosynthesis converts light into chemical energy.",
+                ],
+                model: "pplx-embed-v2-context-0.6b",
+                input_type: "document",
+            },
+        },
+        mode: "replay",
+        fixture,
+    });
+    assertEquals(result.usage.credits, { default: 3.8e-7 });
+    assertEquals(result.usage.evidence, { embed_v2_context_0_6b: 19 });
+});
+
 Deno.test(`${ID} provider error (recorded 401): data, zero usage`, async () => {
     const unit = await testSealedUnit(ID);
     const fixture = await loadFixture(`${fixturesDir}provider-error.json`);
@@ -103,6 +125,14 @@ Deno.test(`${ID} estimate: UTF-8 bytes under the selected model's line`, async (
         body: { input: "hello", model: "pplx-embed-v1-0.6b" },
     });
     assertEquals(single.evidence, { embed_v1_0_6b: 5 });
+    const v2 = await estimateEndpoint(unit, {
+        body: {
+            input: "hello",
+            model: "pplx-embed-v2-context-9b",
+            input_type: "query",
+        },
+    });
+    assertEquals(v2.evidence, { embed_v2_context_9b: 5 });
 });
 
 Deno.test(`${ID}: model and non-empty input required; unknown keys rejected`, async () => {
@@ -117,6 +147,11 @@ Deno.test(`${ID}: model and non-empty input required; unknown keys rejected`, as
         { input: ["x"], model: "pplx-embed-v1-0.6b", dimensions: 127 },
         { input: ["x"], model: "pplx-embed-v1-0.6b", encoding_format: "float" },
         { input: ["x"], model: "pplx-embed-v1-0.6b", user: "u" },
+        {
+            input: ["x"],
+            model: "pplx-embed-v2-context-0.6b",
+            input_type: "passage",
+        },
     ];
     for (const body of rejected) {
         await assertRejects(

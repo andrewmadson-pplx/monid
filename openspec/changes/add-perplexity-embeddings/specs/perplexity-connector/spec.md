@@ -5,8 +5,10 @@
 ### Requirement: Embeddings endpoint
 The connector SHALL provide `perplexity#embeddings`
 (`POST /v1/embeddings`, `embeddings`). Input SHALL be a strict body:
-`input` (a non-empty string or 1 to 512 non-empty strings) and `model` (`pplx-embed-v1-0.6b`
-or `pplx-embed-v1-4b`) required, `dimensions` (integer, 128 to 2560) and
+`input` (a non-empty string or 1 to 512 non-empty strings) and `model`
+(`pplx-embed-v2-context-0.6b`, `pplx-embed-v2-context-9b`,
+`pplx-embed-v1-0.6b` or `pplx-embed-v1-4b`) required, `input_type`
+(`query` or `document`), `dimensions` (integer, 128 to 2560) and
 `encoding_format` (`base64_int8` or `base64_binary`) optional; any other
 key or value SHALL fail INVALID_INPUT. `usage.consolidate` SHALL claim
 `usage.cost.total_cost` into the `default` pool and remove `usage.cost`
@@ -21,6 +23,11 @@ from the output.
 #### Scenario: The 4b model bills under its own line
 - **WHEN** the request selects `pplx-embed-v1-4b`
 - **THEN** evidence counts `prompt_tokens` under `embed_v1_4b`
+
+#### Scenario: A v2 model bills under its own line
+- **WHEN** the request selects `pplx-embed-v2-context-0.6b` with
+  `input_type` `document` and the receipt reports `prompt_tokens` 19
+- **THEN** evidence is `{embed_v2_context_0_6b: 19}`
 
 #### Scenario: A 401 is data, zero usage
 - **WHEN** the endpoint is called with an invalid API key
